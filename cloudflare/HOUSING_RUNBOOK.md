@@ -1,0 +1,11 @@
+# BBIS Marketplace Housing — Cloudflare pilot
+2026-12-10. Existing routes remain unchanged. All POSTs require existing PILOT_ACCESS_TOKEN, never disclose it.
+- GET /housing/version: release marker; no secret/browser usage.
+- POST /housing/validate: verified sale/house, property_key, price_mxn, description, location_label + location_verified, bedrooms, bathrooms, available, marketing_authorized, asset_path under REAL_ESTATE_ADVISOR/, asset_sha256.
+- POST /housing/asset-check: exact path/hash and short-lived signed_url supplied by trusted authorized backend. Configure BBIS_STORAGE_ORIGIN to verified HTTPS Supabase project origin. Download private object without exposing service credentials.
+- POST /housing/browser-asset-test: same payload, uses Cloudflare Playwright setInputFiles(buffer) on isolated fixture, compares bytes/hash; does not visit Facebook or publish. Subject to existing Browser Run quota.
+- POST /housing/form-check: same payload, normal login using existing Worker secret configuration and housing-category navigation; inspects file input, no upload to Facebook, no submit, no security challenge bypass.
+- POST /housing/publish: blocked pending live form/photo QA, verified property facts, duplicate check, durable publication ledger, final preview/confirmation and permalink. Never use a different category.
+- POST /housing/partner-readiness and /housing/partner-plan: dry-run only. Config names META_MARKETPLACE_PARTNER_APPROVED, META_PARTNER_CATALOG_ID, META_PARTNER_CATALOG_COUNTRY, META_GRAPH_VERSION. Seller plan then item plan. No Graph requests. Public partner country enum EEA only; MX not listed. NL means Netherlands, not Nuevo León. Do not misrepresent property country. Request Mexican eligibility directly from Meta. Verify official approval and API contract before enabling.
+Sources: https://developers.cloudflare.com/browser-run/playwright/ ; https://playwright.dev/docs/input ; https://www.facebook.com/business/marketplace-partners ; https://developers.facebook.com/docs/marketplace/partnerships/itemAPI ; https://developers.facebook.com/docs/marketplace/partnerships/sellerAPI
+Deploy through existing GitHub Workers Builds on master. Both dependency manifests updated; keep Wrangler configuration and existing secrets intact. Confirm build and /housing/version. No new cron or paid ads.

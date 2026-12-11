@@ -1,3 +1,4 @@
+import { housing } from "./housing-worker.mjs";
 import puppeteer from "@cloudflare/puppeteer";
 
 const FORM = "https://www.facebook.com/marketplace/create/item";
@@ -51,6 +52,7 @@ check.onclick = () => run("/marketplace/check");
 </script></html>`;
 
 async function handleRequest(request, env, scheduled = false) {
+    if (new URL(request.url).pathname.startsWith("/housing/")) return housing(request, env);
     const path = new URL(request.url).pathname;
     if (path === "/" && request.method === "GET") {
       return new Response(panel, { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
